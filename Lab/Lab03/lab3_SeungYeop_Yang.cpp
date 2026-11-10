@@ -36,11 +36,13 @@ void debugPrint(string);
 
 int main()
 {
-
+    // filename to get from user and input file stream to read the file
     string filename;
     ifstream inputFile;
 
+    // LinkedList object to store the category/line pairs read from the file
     LinkedList inputList;
+    // temporary variables to hold the category and line read from the file
     string tempCategory, tempLine;
 
     // ask the user for the name of the input file
@@ -61,22 +63,31 @@ int main()
         debugPrint("debugPrint main tempLine: " + tempLine);
 
         // remove any carriage return characters from the end of the strings
+        // this is necessary for the files saved in Windows format,
+        // which have a carriage return at the end of each line '\r\n'
         if (!tempCategory.empty() && tempCategory.back() == '\r')
             tempCategory.pop_back();
         if (!tempLine.empty() && tempLine.back() == '\r')
             tempLine.pop_back();
-
+        // skip if either the category or line is empty
         if (tempCategory.empty() || tempLine.empty()) {
             debugPrint("debugPrint main: empty category or line, skipping");
             continue;
         }
+        // add the category and line to the linked list
         inputList.add(tempCategory, tempLine);
     }
+    // close the file
+    inputFile.close();
 
+    // convert the linked list to a vector and display the contents
     vector<string> listVector = inputList.toVector();
+
+    // debugPrint the size of the vector
     debugPrint("debugPrint main listVector size: " +
                to_string(listVector.size()));
-    cout << "Contents of the list:" << endl;
+
+    // Display the category once with all the lines in that category indented.
     string currentCategory = "";
     for (size_t i = 0; i < listVector.size(); i += 2) {
         if (listVector[i] != currentCategory) {
@@ -85,10 +96,7 @@ int main()
         }
         cout << "    " << listVector[i + 1] << endl;
     }
-
-    // close the file
-    inputFile.close();
-
+    // return 0 to indicate successful completion of the program
     return 0;
 }
 
